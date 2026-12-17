@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM JD–Resume Matcher — match score and skill gaps from a job description (Demo)</title>
+<meta name="description" content="Paste a product manager job description and a resume to see a transparent match score, matched and missing PM skills, and honest tailoring suggestions. Keyword-based demo by Yeasin Ahammed — everything runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ccircle cx='24' cy='24' r='10' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Ccircle cx='42' cy='42' r='10' fill='none' stroke='%23fbbf24' stroke-width='5'/%3E%3C/svg%3E">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR10JV6SPK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR10JV6SPK');
+</script>
+<style>
+  :root{
+    --indigo:#4f46e5; --indigo-dark:#3730a3; --indigo-light:#e0e7ff;
+    --ink:#1e1b4b; --muted:#5b5f7a; --line:#ddd9f5;
+    --bg:#f4f4fb; --card:#fff; --amber:#b45309; --amber-bg:#fef3c7;
+    --pos:#15803d; --pos-bg:#dcfce7; --neg:#b91c1c; --neg-bg:#fee2e2;
+    --mid:#b45309; --mid-bg:#fef3c7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri","Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(120deg,#1e1b4b,var(--indigo-dark) 55%,var(--indigo));color:#fff;padding:26px 20px 22px}
+  .wrap{max-width:1120px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  h1{font-size:28px;line-height:1.15}
+  .subtitle{opacity:.92;font-size:15.5px;margin-top:2px}
+  .demo-badge{margin-left:auto;background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  main{padding:20px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px}
+  .card h2{font-size:17px;margin-bottom:6px;color:var(--indigo-dark)}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:12px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .chip{border:1px solid var(--line);background:#eef2ff;color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:999px;cursor:pointer;text-align:left}
+  .chip:hover{border-color:var(--indigo)}
+  .chip.active{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+  label.field-label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14.5px;margin:14px 0 6px}
+  label.field-label output{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  textarea{width:100%;font:inherit;font-size:14px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfbfe;resize:vertical;min-height:190px}
+  textarea:focus{outline:2px solid var(--indigo);border-color:transparent}
+  .btn{display:inline-block;font:inherit;font-weight:700;font-size:15px;padding:12px 20px;border-radius:12px;border:0;cursor:pointer;background:var(--indigo);color:#fff;margin-top:14px}
+  .btn:hover{background:var(--indigo-dark)}
+  .btn.secondary{background:#fff;color:var(--indigo-dark);border:1.5px solid var(--line);margin-left:8px}
+  .btn.secondary:hover{border-color:var(--indigo)}
+  .privacy{background:var(--pos-bg);color:#14532d;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:14px}
+  .score-box{text-align:center;padding:6px 0 2px}
+  .score-num{font-size:64px;font-weight:800;line-height:1;color:var(--indigo-dark)}
+  .score-num small{font-size:26px;color:var(--muted);font-weight:700}
+  .score-band{display:inline-block;font-weight:700;font-size:13.5px;padding:5px 14px;border-radius:999px;margin-top:8px}
+  .band-high{background:var(--pos-bg);color:var(--pos)}
+  .band-mid{background:var(--mid-bg);color:var(--mid)}
+  .band-low{background:var(--neg-bg);color:var(--neg)}
+  .bar{height:12px;background:var(--indigo-light);border-radius:999px;overflow:hidden;margin:14px 0 6px}
+  .bar > div{height:100%;background:linear-gradient(90deg,var(--indigo),#818cf8);border-radius:999px;transition:width .4s ease}
+  .score-note{color:var(--muted);font-size:13.5px;text-align:center}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}}
+  .stat{background:#f5f5fd;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+  .stat b{display:block;font-size:20px;color:var(--indigo-dark)}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  h3.group{font-size:14px;margin:16px 0 6px;color:var(--indigo-dark)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+  .tag.ok{background:var(--pos-bg);color:var(--pos)}
+  .tag.miss{background:var(--neg-bg);color:var(--neg)}
+  .tag.kw{background:var(--indigo-light);color:var(--indigo-dark)}
+  ul.tips{list-style:none;margin-top:4px}
+  ul.tips li{padding:8px 12px;border-radius:10px;background:#f5f5fd;border:1px solid var(--line);font-size:14px;margin-bottom:8px}
+  ul.evidence{list-style:none}
+  ul.evidence li{font-size:13.5px;padding:8px 12px;border-left:3px solid var(--indigo);background:#f5f5fd;border-radius:0 10px 10px 0;margin-bottom:8px}
+  ul.evidence b{color:var(--indigo-dark)}
+  .empty{color:var(--muted);font-size:14px}
+  footer{padding:8px 20px 34px;color:var(--muted);font-size:14px;text-align:center}
+  footer a{color:var(--indigo-dark);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 64 64"><circle cx="24" cy="24" r="12" fill="none" stroke="#fff" stroke-width="6"/><circle cx="42" cy="42" r="12" fill="none" stroke="#fbbf24" stroke-width="6"/></svg>
+    </div>
+    <div>
+      <h1>PM JD–Resume Matcher</h1>
+      <p class="subtitle">Paste a product manager job description and a resume — see the match score, the skill gaps, and what to fix first.</p>
+    </div>
+    <span class="demo-badge">Demo · sample data labelled</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap layout">
+    <section class="card">
+      <h2>1 · Job description &amp; resume</h2>
+      <p class="hint">Start with a sample, or paste your own. The samples below are fictional and labelled as sample data.</p>
+      <div class="chips" id="samples"></div>
+
+      <label class="field-label" for="jd">Job description <output id="jd-count">0 words</output></label>
+      <textarea id="jd" placeholder="Paste the full job description here…"></textarea>
+
+      <label class="field-label" for="resume">Resume (plain text) <output id="resume-count">0 words</output></label>
+      <textarea id="resume" placeholder="Paste the resume text here…"></textarea>
+
+      <button class="btn" id="analyze" type="button">Analyse match</button>
+      <button class="btn secondary" id="clear" type="button">Clear both</button>
+
+      <p class="privacy"><strong>Private by design:</strong> everything runs in your browser. Nothing you paste is uploaded, stored, or sent anywhere.</p>
+    </section>
+
+    <div>
+      <section class="card">
+        <h2>2 · Match score</h2>
+        <div id="score-area"><p class="empty">Load a sample or paste a JD and resume, then press “Analyse match”.</p></div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Skills: matched &amp; missing</h2>
+        <div id="skills-area"><p class="empty">Skills the JD asks for will appear here, split into what the resume already shows and what is missing.</p></div>
+      </section>
+
+      <section class="card">
+        <h2>4 · Evidence &amp; tailoring tips</h2>
+        <div id="tips-area"><p class="empty">Concrete lines from the resume that prove matched skills, plus what to add first — honestly, only where it is true.</p></div>
+        <button class="btn secondary" id="copy" type="button" style="display:none;margin-left:0">Copy summary</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Honest demo: transparent keyword &amp; skill-dictionary matching in your browser — not a trained ML model, not an ATS, and no score here predicts a hiring decision.</p>
+  <p style="margin-top:6px">Built by <a href="https://yeasinahammed.com">Yeasin Ahammed</a> · <a href="https://github.com/MrProbeM">GitHub</a> · Part of AI Projects Week (13–19 December 2026)</p>
+</footer>
+
+<script>
+"use strict";
+
+/* ---------- PM skill dictionary: name -> [category, aliases...] ---------- */
+var SKILLS = [
+  ["Product strategy","Strategy",["product strategy","product vision","vision and strategy"]],
+  ["Roadmapping","Strategy",["roadmap","roadmapping","product roadmap"]],
+  ["Market research","Discovery",["market research","market analysis","competitive analysis","competitor analysis"]],
+  ["User research","Discovery",["user research","customer research","user interviews","customer interviews","usability testing","user testing"]],
+  ["Product discovery","Discovery",["product discovery","discovery","opportunity assessment"]],
+  ["Requirements / PRD","Delivery",["prd","product requirements","requirements gathering","user stories","acceptance criteria","functional specification"]],
+  ["Agile / Scrum","Delivery",["agile","scrum","sprint","kanban","backlog grooming","backlog management"]],
+  ["Prioritisation","Delivery",["prioritisation","prioritization","prioritise","prioritize","rice","moscow","trade-off","tradeoff"]],
+  ["Stakeholder management","Delivery",["stakeholder","cross-functional","cross functional"]],
+  ["Go-to-market","Delivery",["go-to-market","go to market","gtm","product launch","launch strategy"]],
+  ["A/B testing","Data",["a/b test","a/b testing","ab testing","experimentation","experiment design"]],
+  ["Data analysis","Data",["data analysis","data-driven","data driven","analytics","sql","excel","dashboard","kpi","metrics","funnel analysis","cohort"]],
+  ["Product analytics tools","Data",["google analytics","ga4","mixpanel","amplitude","firebase analytics","metabase","looker","tableau","power bi"]],
+  ["UX / design collaboration","Design",["ux","ui/ux","user experience","wireframe","figma","design thinking","prototype","prototyping"]],
+  ["Payments / fintech","Domain",["payments","payment gateway","fintech","wallet","qr payment","settlement","bkash","nagad","mobile banking","mfs","card payments"]],
+  ["Marketplace / logistics","Domain",["marketplace","logistics","supply chain","fleet","delivery operations","two-sided"]],
+  ["Credit / lending","Domain",["credit scoring","lending","loan","credit risk","underwriting"]],
+  ["AI / ML products","AI",["ai product","machine learning","ml model","llm","generative ai","genai","nlp","chatbot","voice ai","prompt engineering","ai/ml"]],
+  ["APIs / integrations","Technical",["api","rest api","integration","third-party integration","webhook","sdk"]],
+  ["Technical background","Technical",["software engineering","computer science","sql queries","python","javascript","system design","technical specification"]],
+  ["Growth","Growth",["growth","user acquisition","retention","activation","conversion rate","churn"]],
+  ["Pricing","Growth",["pricing","monetisation","monetization","revenue model","unit economics"]],
+  ["Customer success / support","Delivery",["customer support","customer success","customer feedback","voice of customer"]],
+  ["Team leadership","Leadership",["team leadership","mentoring","mentored","led a team","people management","coaching"]],
+  ["Communication","Leadership",["communication skills","presentation","presentations","documentation","stakeholder communication"]],
+  ["Jira / product tools","Tools",["jira","confluence","notion","trello","asana","clickup","productboard"]],
+  ["Risk & compliance","Domain",["compliance","kyc","aml","regulatory","risk management","fraud"]],
+  ["E-commerce","Domain",["e-commerce","ecommerce","online marketplace","checkout","cart"]],
+  ["Mobile products","Technical",["mobile app","android","ios","app store","play store"]],
+  ["B2B / SaaS","Domain",["b2b","saas","enterprise clients","b2c"]]
+];
+
+var STOP = {};
+("the and for with you your will are our this that from have has had who what when where which while into about over under more most other some such only also than then them they their there these those been being were was is are be to of in on at by an a as or if it its we us i he she his her not no yes can could should would may might must shall do does did done make makes made work working works team teams years year experience required requirements responsibilities role job candidate candidates strong excellent good great ability able including include includes etc per day days using use used help helps build building built drive driving ensure ensuring support supporting across within through new all any each both one two first").split(" ").forEach(function(w){STOP[w]=1;});
+
+var SAMPLES = [
+  {
+    name:"Sample: Fintech PM JD + resume",
+    jd:"Senior Product Manager — Payments (sample job description, fictional company)\n\nWe are hiring a Senior Product Manager to own our payments product: wallet, QR payment and merchant settlement. You will define the product strategy and roadmap, run user research with merchants, and work cross-functional with engineering, design and compliance.\n\nRequirements:\n- 5+ years of product management experience, ideally in fintech or payments\n- Strong data analysis skills; SQL and dashboard experience preferred\n- Experience with A/B testing and funnel analysis\n- Agile delivery: backlog management, user stories, sprint planning in Jira\n- Stakeholder management across business, risk and compliance teams\n- Knowledge of KYC, AML and regulatory requirements for mobile banking\n- API integrations with banks and payment gateways\n- Excellent communication skills and presentation to leadership",
+    resume:"Sample resume (fictional candidate)\n\nProduct Manager with 6 years in fintech and logistics.\n\n- Owned wallet and QR payment features used by merchants; improved settlement time for small shops\n- Built product roadmap with engineering and design; ran sprint planning and backlog grooming in Jira\n- Wrote PRDs with user stories and acceptance criteria for payment gateway integration via REST API\n- Ran A/B testing on checkout flow; conversion rate improved 12%\n- Data analysis with SQL and Google Analytics dashboards; tracked KPI funnel weekly\n- User research: 40+ merchant interviews, usability testing before launch\n- Stakeholder management with compliance on KYC checks\n- Mentored 3 junior product managers"
+  },
+  {
+    name:"Sample: AI PM JD, same resume",
+    jd:"AI Product Manager (sample job description, fictional company)\n\nWe need an AI Product Manager to build LLM-powered customer support products. You will own product discovery for generative AI use cases, define evaluation metrics for model quality, and ship chatbot and voice AI experiences.\n\nRequirements:\n- 4+ years product management, 2+ years with AI/ML products\n- Hands-on with LLM applications, prompt engineering and NLP\n- Experimentation and A/B testing for model changes\n- Data analysis: SQL, cohort analysis, product analytics tools such as Mixpanel or Amplitude\n- Go-to-market for B2B SaaS products, pricing and unit economics\n- Technical background: APIs, system design discussions with ML engineers\n- Growth experience: activation, retention, churn reduction",
+    resume:"Sample resume (fictional candidate)\n\nProduct Manager with 6 years in fintech and logistics.\n\n- Owned wallet and QR payment features used by merchants; improved settlement time for small shops\n- Built product roadmap with engineering and design; ran sprint planning and backlog grooming in Jira\n- Wrote PRDs with user stories and acceptance criteria for payment gateway integration via REST API\n- Ran A/B testing on checkout flow; conversion rate improved 12%\n- Data analysis with SQL and Google Analytics dashboards; tracked KPI funnel weekly\n- User research: 40+ merchant interviews, usability testing before launch\n- Stakeholder management with compliance on KYC checks\n- Mentored 3 junior product managers"
+  },
+  {
+    name:"Sample: Marketplace PM JD, weak resume",
+    jd:"Product Manager — Marketplace (sample job description, fictional company)\n\nOwn our two-sided marketplace: supply acquisition, matching, pricing and delivery operations. Requirements: 3+ years product management in marketplace, logistics or e-commerce; strong prioritisation and roadmap ownership; user research with both sides of the marketplace; data-driven decisions with funnel analysis and cohort retention; growth experiments for activation; stakeholder management with operations and engineering; Agile delivery in Jira.",
+    resume:"Sample resume (fictional candidate, intentionally thin)\n\nBusiness Analyst, 2 years. Gathered requirements from clients and wrote documentation. Attended sprint meetings. Good communication skills and presentation. Used Excel for reports. Interested in product management and market research."
+  }
+];
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function words(t){var m=t.trim().match(/\S+/g);return m?m.length:0;}
+function countOccurrences(hay, needle){
+  var n=0, i=0;
+  while(true){ i=hay.indexOf(needle,i); if(i<0) break; n++; i+=needle.length; }
+  return n;
+}
+function extractYears(t){
+  var m=t.toLowerCase().match(/(\d+)\s*\+?\s*(?:years?|yrs?)/g), best=0;
+  if(m) m.forEach(function(x){var v=parseInt(x,10); if(v>best&&v<40) best=v;});
+  return best;
+}
+function topKeywords(jd, resume){
+  var freq={};
+  (jd.toLowerCase().match(/[a-z][a-z\-]{3,}/g)||[]).forEach(function(w){
+    if(STOP[w]) return; freq[w]=(freq[w]||0)+1;
+  });
+  var rl=resume.toLowerCase();
+  return Object.keys(freq).filter(function(w){return freq[w]>=2;})
+    .sort(function(a,b){return freq[b]-freq[a];}).slice(0,14)
+    .map(function(w){return {word:w,count:freq[w],inResume:rl.indexOf(w)>=0};});
+}
+
+var lastSummary="";
+
+function analyse(){
+  var jd=document.getElementById("jd").value;
+  var resume=document.getElementById("resume").value;
+  var scoreArea=document.getElementById("score-area");
+  var skillsArea=document.getElementById("skills-area");
+  var tipsArea=document.getElementById("tips-area");
+  if(words(jd)<20||words(resume)<20){
+    scoreArea.innerHTML='<p class="empty">Both texts need a bit more content (at least ~20 words each) before a match means anything. Load a sample to see it work.</p>';
+    return;
+  }
+  var jdl=" "+jd.toLowerCase()+" ", rl=" "+resume.toLowerCase()+" ";
+  var matched=[], missing=[], totalWeight=0, gotWeight=0;
+  SKILLS.forEach(function(s){
+    var name=s[0], cat=s[1], aliases=s[2], jdHits=0, inResume=false;
+    aliases.forEach(function(a){
+      jdHits+=countOccurrences(jdl,a);
+      if(rl.indexOf(a)>=0) inResume=true;
+    });
+    if(jdHits===0) return;
+    var weight=1+Math.min(jdHits-1,3)*0.5; /* JD emphasis: repeated asks weigh more, capped */
+    totalWeight+=weight;
+    var entry={name:name,cat:cat,hits:jdHits,weight:weight};
+    if(inResume){ matched.push(entry); gotWeight+=weight; } else { missing.push(entry); }
+  });
+  var score=totalWeight?Math.round(100*gotWeight/totalWeight):0;
+  var band=score>=70?["Strong match","band-high"]:score>=45?["Partial match","band-mid"]:["Weak match","band-low"];
+  var jdYears=extractYears(jd), resYears=extractYears(resume);
+  var kws=topKeywords(jd,resume);
+  var kwHit=kws.filter(function(k){return k.inResume;}).length;
+  var numbers=(resume.match(/\d+\s*(%|x|\+|k|m|million|lakh|crore)?/gi)||[]).length;
+
+  scoreArea.innerHTML=
+    '<div class="score-box"><div class="score-num">'+score+'<small>/100</small></div>'+
+    '<span class="score-band '+band[1]+'">'+band[0]+'</span></div>'+
+    '<div class="bar"><div style="width:'+score+'%"></div></div>'+
+    '<p class="score-note">Weighted share of the skills this JD asks for that the resume already shows. Skills the JD repeats count more (capped). Keyword matching only — a human recruiter reads evidence, not just words.</p>'+
+    '<div class="stats">'+
+    '<div class="stat"><b>'+matched.length+' / '+(matched.length+missing.length)+'</b><span>JD skills found in resume</span></div>'+
+    '<div class="stat"><b>'+(jdYears?jdYears+"+ yrs":"—")+' vs '+(resYears?resYears+" yrs":"—")+'</b><span>experience asked vs stated</span></div>'+
+    '<div class="stat"><b>'+kwHit+' / '+kws.length+'</b><span>top JD keywords present</span></div>'+
+    '</div>';
+
+  function groupHtml(list, cls){
+    var byCat={};
+    list.forEach(function(e){(byCat[e.cat]=byCat[e.cat]||[]).push(e);});
+    return Object.keys(byCat).sort().map(function(cat){
+      return '<h3 class="group">'+esc(cat)+'</h3><div class="tags">'+
+        byCat[cat].map(function(e){return '<span class="tag '+cls+'">'+esc(e.name)+(e.hits>1?' ×'+e.hits:'')+'</span>';}).join("")+'</div>';
+    }).join("");
+  }
+  missing.sort(function(a,b){return b.weight-a.weight;});
+  skillsArea.innerHTML=
+    (matched.length?'<h3 class="group" style="color:var(--pos)">Matched — already in the resume</h3>'+groupHtml(matched,"ok"):'<p class="empty">No JD skills found in the resume yet.</p>')+
+    (missing.length?'<h3 class="group" style="color:var(--neg);margin-top:20px">Missing — asked for, not shown (biggest first)</h3>'+groupHtml(missing,"miss"):'<p class="empty" style="margin-top:14px">Nothing missing from the skill dictionary — now make the evidence stronger.</p>')+
+    (kws.length?'<h3 class="group" style="margin-top:20px">Top JD keywords</h3><div class="tags">'+kws.map(function(k){return '<span class="tag '+(k.inResume?"kw":"miss")+'">'+esc(k.word)+' ×'+k.count+'</span>';}).join("")+'</div>':"");
+
+  /* Evidence lines: first resume line mentioning each matched skill */
+  var lines=resume.split(/\n+/).map(function(l){return l.trim();}).filter(function(l){return l.length>15;});
+  var evidence=[];
+  matched.slice(0,6).forEach(function(e){
+    var skill=SKILLS.filter(function(s){return s[0]===e.name;})[0];
+    for(var i=0;i<lines.length;i++){
+      var ll=lines[i].toLowerCase();
+      if(skill[2].some(function(a){return ll.indexOf(a)>=0;})){
+        evidence.push({name:e.name,line:lines[i].replace(/^[-•*]\s*/,"")}); break;
+      }
+    }
+  });
+
+  var tips=[];
+  missing.slice(0,3).forEach(function(e){
+    tips.push("<strong>"+esc(e.name)+"</strong> is asked for"+(e.hits>1?" "+e.hits+" times":"")+" but never appears. If you have genuinely done this, add one bullet with the outcome and a number — do not add it if you have not.");
+  });
+  if(jdYears&&resYears&&resYears<jdYears) tips.push("The JD asks for <strong>"+jdYears+"+ years</strong>; the resume states "+resYears+". Lead with scope and outcomes (users, revenue, team size) so the gap reads smaller — never inflate years.");
+  if(numbers<4) tips.push("Only <strong>"+numbers+" number"+(numbers===1?"":"s")+"</strong> in the resume. PM resumes persuade with quantified impact: %, users, time saved, revenue. Add a metric to your top 3 bullets.");
+  if(words(resume)>900) tips.push("The resume is <strong>"+words(resume)+" words</strong> — long for a PM application. Cut to the bullets that match this JD; relevance beats completeness.");
+  if(words(resume)<180) tips.push("The resume is only <strong>"+words(resume)+" words</strong> — too thin to evidence the JD. Expand each role into 3–5 outcome bullets.");
+  if(score>=70) tips.push("Strong keyword match. Next step is human: make the first 5 bullets mirror this JD's top asks, in the JD's own words where honestly true.");
+  if(!tips.length) tips.push("No obvious gaps from keyword matching. Check the evidence lines below read like outcomes, not duties.");
+
+  tipsArea.innerHTML=
+    (evidence.length?'<h3 class="group">Evidence already in the resume</h3><ul class="evidence">'+
+      evidence.map(function(e){return '<li><b>'+esc(e.name)+':</b> “'+esc(e.line)+'”</li>';}).join("")+'</ul>':"")+
+    '<h3 class="group">Fix first</h3><ul class="tips">'+tips.map(function(t){return "<li>"+t+"</li>";}).join("")+"</ul>"+
+    '<p class="hint" style="margin:4px 0 0">Honest tailoring rule: mirror the JD\'s language only for work you actually did. Keyword stuffing fools this demo, not an interviewer.</p>';
+
+  lastSummary="PM JD–Resume match: "+score+"/100 ("+band[0]+"). Matched: "+
+    matched.map(function(e){return e.name;}).join(", ")+". Missing: "+
+    (missing.map(function(e){return e.name;}).join(", ")||"none")+
+    ". (Keyword-based demo by Yeasin Ahammed — not an ATS prediction.)";
+  document.getElementById("copy").style.display="inline-block";
+}
+
+function updateCounts(){
+  document.getElementById("jd-count").textContent=words(document.getElementById("jd").value)+" words";
+  document.getElementById("resume-count").textContent=words(document.getElementById("resume").value)+" words";
+}
+
+var samplesEl=document.getElementById("samples");
+SAMPLES.forEach(function(s,idx){
+  var btn=document.createElement("button");
+  btn.className="chip"; btn.type="button"; btn.textContent=s.name;
+  btn.addEventListener("click",function(){
+    samplesEl.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
+    btn.classList.add("active");
+    document.getElementById("jd").value=s.jd;
+    document.getElementById("resume").value=s.resume;
+    updateCounts(); analyse();
+  });
+  samplesEl.appendChild(btn);
+});
+document.getElementById("analyze").addEventListener("click",analyse);
+document.getElementById("clear").addEventListener("click",function(){
+  document.getElementById("jd").value=""; document.getElementById("resume").value="";
+  samplesEl.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
+  updateCounts();
+});
+document.getElementById("jd").addEventListener("input",updateCounts);
+document.getElementById("resume").addEventListener("input",updateCounts);
+document.getElementById("copy").addEventListener("click",function(){
+  var btn=this;
+  if(navigator.clipboard&&lastSummary){
+    navigator.clipboard.writeText(lastSummary).then(function(){
+      btn.textContent="Copied ✓"; setTimeout(function(){btn.textContent="Copy summary";},1800);
+    });
+  }
+});
+/* Load first sample so the demo is alive immediately */
+samplesEl.querySelector(".chip").click();
+</script>
+</body>
+</html>
